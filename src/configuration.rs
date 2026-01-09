@@ -1,16 +1,15 @@
-use std::sync::OnceLock;
-use std::path::Path;
 use std::error::Error;
 use std::fs;
+use std::path::Path;
+use std::sync::OnceLock;
 
 use serde_json;
 
-use crate::structs::{LibrariesConfig};
+use crate::structs::LibrariesConfig;
 
 pub static LIBRARIES_CONFIG: OnceLock<LibrariesConfig> = OnceLock::new();
 
 pub const LIBRARIES_JSON_PATH: &str = "libraries.json";
-
 
 fn get_config_path() -> String {
     let paths = [
@@ -40,7 +39,9 @@ pub fn load_libraries_config() -> Result<LibrariesConfig, Box<dyn Error>> {
 }
 
 pub fn is_system_lib(lib_name: &str) -> bool {
-    get_libraries_config().system_libs.contains(&lib_name.to_string())
+    get_libraries_config()
+        .system_libs
+        .contains(&lib_name.to_string())
 }
 
 pub fn get_pkg_for_lib(lib_name: &str) -> Option<&'static String> {
@@ -50,7 +51,10 @@ pub fn get_pkg_for_lib(lib_name: &str) -> Option<&'static String> {
 fn get_libraries_config() -> &'static LibrariesConfig {
     LIBRARIES_CONFIG.get_or_init(|| {
         load_libraries_config().unwrap_or_else(|e| {
-            eprintln!("Warning: Failed to load libraries config: {}. Using defaults.", e);
+            eprintln!(
+                "Warning: Failed to load libraries config: {}. Using defaults.",
+                e
+            );
             LibrariesConfig {
                 system_libs: vec![
                     "libc.so.6".to_string(),
